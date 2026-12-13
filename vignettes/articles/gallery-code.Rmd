@@ -80,6 +80,25 @@ tfr_spain <- total_fertility_rate(age_specific_fertility_rate(
 ))
 ```
 
+## Total fertility rate by province, 1975-2025
+
+The same code over a longer window. INE's provincial births by age of the
+mother start in 1975 and the population series in 1971, so fetch more
+periods than the defaults. For the latest year (2025) INE has no 1 January
+of the next year yet; the function then uses the 1 January stock of the same
+year as exposure and warns.
+
+```{r}
+births_long <- get_ine_births_by_age(n_periods = 100, cache_dir = cache)$data
+pop_long    <- get_ine_population(n_periods = 60, cache_dir = cache)$data
+
+years <- c(1975, 2000, 2025)
+b <- filter(births_long, year %in% years)
+p <- filter(pop_long, year %in% c(years, years + 1))
+
+tfr_prov <- total_fertility_rate(age_specific_fertility_rate(b, p))
+```
+
 ## Population pyramid
 
 `plot_population_pyramid()` adds up the provinces and returns a `ggplot`

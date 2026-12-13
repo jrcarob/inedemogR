@@ -175,12 +175,30 @@ year after the last one you want.</p>
 <span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
+<h2 id="total-fertility-rate-by-province-1975-2025">Total fertility rate by province, 1975-2025<a class="anchor" aria-label="anchor" href="#total-fertility-rate-by-province-1975-2025"></a>
+</h2>
+<p>The same code over a longer window. INE’s provincial births by age of
+the mother start in 1975 and the population series in 1971, so fetch
+more periods than the defaults. For the latest year (2025) INE has no 1
+January of the next year yet; the function then uses the 1 January stock
+of the same year as exposure and warns.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">births_long</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_ine_births_by_age.html">get_ine_births_by_age</a></span><span class="op">(</span>n_periods <span class="op">=</span> <span class="fl">100</span>, cache_dir <span class="op">=</span> <span class="va">cache</span><span class="op">)</span><span class="op">$</span><span class="va">data</span></span>
+<span><span class="va">pop_long</span>    <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_ine_population.html">get_ine_population</a></span><span class="op">(</span>n_periods <span class="op">=</span> <span class="fl">60</span>, cache_dir <span class="op">=</span> <span class="va">cache</span><span class="op">)</span><span class="op">$</span><span class="va">data</span></span>
+<span></span>
+<span><span class="va">years</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1975</span>, <span class="fl">2000</span>, <span class="fl">2025</span><span class="op">)</span></span>
+<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">births_long</span>, <span class="va">year</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">years</span><span class="op">)</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">pop_long</span>, <span class="va">year</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">years</span>, <span class="va">years</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">tfr_prov</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/total_fertility_rate.html">total_fertility_rate</a></span><span class="op">(</span><span class="fu"><a href="../reference/age_specific_fertility_rate.html">age_specific_fertility_rate</a></span><span class="op">(</span><span class="va">b</span>, <span class="va">p</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
 <h2 id="population-pyramid">Population pyramid<a class="anchor" aria-label="anchor" href="#population-pyramid"></a>
 </h2>
 <p><code><a href="../reference/plot_population_pyramid.html">plot_population_pyramid()</a></code> adds up the provinces and
 returns a <code>ggplot</code> object, so further layers (here the 2002
 outline) go on with <code>+</code>.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_population_pyramid.html">plot_population_pyramid</a></span><span class="op">(</span><span class="va">pop</span>, <span class="fl">2025</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -189,7 +207,7 @@ outline) go on with <code>+</code>.</p>
 <p>Same function as for the TFR, for all of Spain and every year. For
 five-year groups, add up births and women within each group and divide;
 do not average the single-year rates.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">asfr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/age_specific_fertility_rate.html">age_specific_fertility_rate</a></span><span class="op">(</span></span>
 <span>  <span class="fu">spain</span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">births_age</span>, <span class="va">year</span> <span class="op">&gt;=</span> <span class="fl">1996</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"female"</span>, <span class="st">"total"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu">spain</span><span class="op">(</span><span class="va">pop</span>, <span class="st">"female"</span><span class="op">)</span></span>
@@ -207,7 +225,7 @@ do not average the single-year rates.</p>
 Lexis-triangle deaths combined with the 1 January stocks. Death rates by
 single age and year come out as <code>mx_1x1</code>, which
 <code><a href="../reference/plot_lexis_diagram.html">plot_lexis_diagram()</a></code> draws for one sex.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="va">deaths</span><span class="op">$</span><span class="va">data_provinces</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">year</span> <span class="op">&gt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">pop</span><span class="op">$</span><span class="va">year</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">d_es</span>   <span class="op">&lt;-</span> <span class="fu">spain</span><span class="op">(</span><span class="va">d</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"female"</span>, <span class="st">"male"</span>, <span class="st">"total"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">pop_es</span> <span class="op">&lt;-</span> <span class="fu">spain</span><span class="op">(</span><span class="va">pop</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"female"</span>, <span class="st">"male"</span>, <span class="st">"total"</span><span class="op">)</span><span class="op">)</span></span>

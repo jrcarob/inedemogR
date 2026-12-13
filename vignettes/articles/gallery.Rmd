@@ -36,6 +36,20 @@ Functions: `get_ine_births_by_age()`, `get_ine_population()`,
 knitr::include_graphics("gallery/tfr_spain.png")
 ```
 
+## Total fertility rate by province, 1975, 2000 and 2025
+
+Fifty years of fertility decline on one colour scale. In 1975, 42 of 52
+provinces were at or above replacement (2.1); Spain stood at 2.77, from 1.59
+in Ourense to 3.52 in Cadiz. By 2000 no province was, and Spain had fallen to
+1.21; in 2025 it was 1.11, from 0.81 in Santa Cruz de Tenerife to 1.42 in
+Almeria. Same layout as a well-known @BirthGauge figure.
+Functions: `get_ine_births_by_age()`, `get_ine_population()`,
+`age_specific_fertility_rate()`, `total_fertility_rate()`, `get_ine_geo()`.
+
+```{r tfr-history}
+knitr::include_graphics("gallery/tfr_history_spain.png")
+```
+
 ## Lexis surface of mortality, 1996-2024
 
 Central death rates by age and year for women and men, with birth-cohort
