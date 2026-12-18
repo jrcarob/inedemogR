@@ -1,11 +1,12 @@
-pandoc: '3.10'
+pandoc: '3.14'
 pkgdown: 2.2.0
 pkgdown_sha: ~
 articles:
   basic-usage: basic-usage.html
+  articles/dashboard: dashboard.html
   articles/gallery-code: gallery-code.html
   articles/gallery: gallery.html
-last_built: 2026-11-19T19:12Z
+last_built: 2026-12-18T11:29Z
 urls:
   reference: https://carobarrera.com/inedemogR/reference
   article: https://carobarrera.com/inedemogR/articles

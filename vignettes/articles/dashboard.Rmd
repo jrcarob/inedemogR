@@ -1,0 +1,129 @@
+---
+title: "Spain Life Expectancy Dashboard"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, out.width = "100%")
+```
+
+**Open the app: <https://jrcaro.shinyapps.io/shiny-app/>**
+
+The dashboard is an interactive companion to `inedemogR`. It shows life
+expectancy and mortality in Spain from 1991 to 2025, for the whole country,
+the 19 autonomous communities (including Ceuta and Melilla) and the 52 provinces,
+by sex. You choose an indicator, one or more territories and a period, and the
+charts and table update at once. Nothing needs to be installed: it runs in the
+browser.
+
+## What it shows
+
+Four indicators, all taken from INE's official mortality tables:
+
+| Indicator | Definition | Spain, 2025 |
+|---|---|---|
+| Life expectancy at birth, e(0) | Average years a newborn would live under the year's mortality rates | 84.05 years |
+| Life expectancy at 65, e(65) | Average remaining years at exact age 65 | 21.86 years |
+| Infant mortality, q(0) | Probability of dying before age 1: 1 − l(1)/l(0), per 1,000 | 2.60 ‰ |
+| Probability of dying at 65–69, 5q65 | Probability that a person aged exactly 65 dies before 70: 1 − l(70)/l(65), per 1,000 | 46.79 ‰ |
+
+In 2025, e(0) was 81.47 years for men and 86.53 for women. The
+probabilities use five-year age groups because the regional and provincial
+tables are abridged (0, 1–4, 5–9, …), so the same definition works at all
+three levels.
+
+## How to use it
+
+The sidebar holds every control:
+
+- **Select indicator**: one of the four above.
+- **Select geography**: Spain, any community or province; pick several to
+  compare them on one chart. Communities with a single province (for example
+  Madrid or Asturias) appear in both lists; the province copy is marked
+  "(prov.)".
+- **Select gender**: women, men, both sexes, or any combination.
+- **Trend analysis settings**: window length (3–15 years), the fitted trend
+  line, and the confidence band.
+- **Year range**: restricts every view to a period.
+- **Download data**: saves the current selection as a CSV file.
+
+The four cards at the top always show the latest year for Spain as a whole.
+
+### Time series
+
+The main chart plots the indicator year by year. Hovering over a point shows
+the exact value. For Spain, the drop in 2020 is the COVID-19 pandemic: life
+expectancy fell for both sexes and recovered over the next years.
+
+```{r time-series, fig.alt = "Time series tab: life expectancy at birth in Spain, 1991-2025, for men, women and both sexes, with the 2020 drop."}
+knitr::include_graphics("dashboard/time_series.png")
+```
+
+### Trend analysis
+
+This tab shows how fast the indicator is changing. For each year, a straight
+line is fitted to the previous *n* years (the window length, 10 by default),
+and the chart plots its slope: the average change per year over that window,
+with a 95% confidence band (slope ± 1.96 standard errors). A value of 0.2 for
+life expectancy means a gain of about 0.2 years per calendar year.
+
+For Spain, the gain peaked around 2011 at about 0.3 years per year, slowed
+through the 2010s, and the windows that contain 2020 fall close to zero. The
+latest windows show the gain returning.
+
+```{r trend-analysis, fig.alt = "Trend analysis tab: 10-year rolling slope of life expectancy at birth in Spain, with confidence bands, by sex."}
+knitr::include_graphics("dashboard/trend_analysis.png")
+```
+
+### Data table
+
+Every value behind the charts, filtered by the sidebar. Columns can be sorted
+and filtered, and the search box matches any column.
+
+```{r data-table, fig.alt = "Data table tab: life expectancy at birth by year, territory and sex."}
+knitr::include_graphics("dashboard/data_table.png")
+```
+
+The **About** tab in the app repeats the definitions and sources.
+
+## Data and source
+
+- **Data**: INE, *Tablas de mortalidad*, 1991–2025: table 27153 (national,
+  single years of age), 27154 (autonomous communities) and 27155 (provinces),
+  both abridged. Values are the ones INE publishes; the app does not
+  re-estimate them. INE releases a new year each November.
+- **Retrieval**: the data are downloaded once from the INE JSON API with the
+  [`ineapir`](https://github.com/es-ine/ineapir) package and saved with the
+  app, so the dashboard opens fast and does not depend on the API being up.
+  The app only needs e(x) and l(x) by age; q(0) and 5q65 are derived from l(x).
+- **Built with**: R and Shiny, with `bslib` for the layout, `plotly` for the
+  charts and `DT` for the table.
+- **Code and citation**: archived on Zenodo,
+  [doi:10.5281/zenodo.21409180](https://doi.org/10.5281/zenodo.21409180).
+  The project was developed during a research stay at the Max Planck Institute
+  for Demographic Research (MPIDR).
+
+### Relation to inedemogR
+
+The dashboard shows INE's own life tables. To compute life tables yourself,
+for example from deaths and population with a different method or for a
+group INE does not publish, use the package:
+
+```r
+library(inedemogR)
+
+deaths <- get_ine_deaths()
+pop    <- get_ine_population()
+
+exposure <- compute_exposure(pop$data, deaths$data_provinces)
+rates    <- compute_death_rates(deaths$data_provinces, exposure$data)
+
+lt <- build_life_tables(rates$mx_1x1)    # 1x1 period life tables by province
+life_expectancy_summary(lt$fltper, sex = "female")
+```
+
+The [Basic usage](../basic-usage.html) article walks through this pipeline.
+
+See the [function reference](../reference/index.html) for
+`build_life_table()`, `build_abridged_life_table()`,
+`decompose_life_expectancy()` and `map_life_expectancy()`.

@@ -22,6 +22,7 @@ navbar:
     - reference
     - articles
     - news
+    - tools
     right: github
   components:
     home:
@@ -39,6 +40,13 @@ navbar:
         href: articles/gallery.html
       - text: Gallery code
         href: articles/gallery-code.html
+    tools:
+      text: Tools
+      menu:
+      - text: Spain Life Expectancy Dashboard
+        href: articles/dashboard.html
+      - text: Open the dashboard app
+        href: https://jrcaro.shinyapps.io/shiny-app/
     github:
       icon: fa-github fa-lg
       href: https://github.com/jrcarob/inedemogR_package
